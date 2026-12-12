@@ -46450,7 +46450,7 @@
   "pending_candidates": [],
   "source_health": {},
   "district_blacklist": [],
-  "last_cycle_at": "2026-12-12T07:53:57.304415+00:00",
+  "last_cycle_at": "2026-12-12T08:53:48.671316+00:00",
   "sent_messages": {
     "971364": {
       "listing_key": "olx_300455326",
@@ -47073,13 +47073,13 @@
       }
     },
     "source": "sheet_col_K",
-    "updated_at": "2026-12-12T07:55:01.725834+00:00"
+    "updated_at": "2026-12-12T08:54:53.397522+00:00"
   },
   "version": 45,
   "daily_stats": {
     "date": "2026-12-12",
-    "runs": 3,
-    "sweep_last": 462,
+    "runs": 4,
+    "sweep_last": 0,
     "new": 0,
     "checked": 0,
     "rejects": 0,
@@ -47087,12 +47087,14 @@
     "duplicates": 0
   },
   "last_cycle_stats": {
-    "at": "2026-12-12T07:53:57.312384+00:00",
-    "sweep_raw": 462,
+    "at": "2026-12-12T08:53:48.678031+00:00",
+    "sweep_raw": 0,
     "new": 0,
     "passes": 0,
     "rejects": 0,
     "sources_down": [
+      "olx",
+      "storia",
       "imobiliare"
     ]
   },
@@ -47108,25 +47110,26 @@
   },
   "daily_digest_sent": "2026-12-11",
   "last_sweep_health": {
-    "at": "2026-12-12T07:53:57.291186+00:00",
-    "by_source": {
-      "olx": {
-        "cards": 174,
-        "parsed": 168
-      },
-      "storia": {
-        "cards": 288,
-        "parsed": 288
-      }
-    },
+    "at": "2026-12-12T08:53:48.662829+00:00",
+    "by_source": {},
     "down": [
+      "olx",
+      "storia",
       "imobiliare"
     ]
   },
   "source_cooldown": {
     "imobiliare": {
-      "fails": 2,
-      "until": 1797029584.1601763
+      "fails": 0,
+      "until": 1797087182.3780928
+    },
+    "olx": {
+      "fails": 1,
+      "until": 0
+    },
+    "storia": {
+      "fails": 1,
+      "until": 0
     }
   },
   "send_defers": {
