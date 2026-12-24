@@ -1124,13 +1124,22 @@ def run_process():
             # может сразу оказаться на стр. 3+ (кейс 275395542, 17.07)
             ('imobiliare', curl_sweep.sweep_imobiliare, 12),  # JSON листинга, стоп на lastPage
         ]:
+            # Firecrawl: imobiliare раз в сутки; пропуск по расписанию не поломка
+            if name == 'imobiliare' and curl_sweep.firecrawl.ENABLED:
+                if curl_sweep.firecrawl.hours_since_sweep() < curl_sweep.firecrawl.SWEEP_EVERY_H:
+                    print('  imobiliare: sweep not due, skipped', file=sys.stderr)
+                    continue
+                _cool.pop(name, None)  # кулдаун остался от браузерного пути
             if (_cool.get(name) or {}).get('until', 0) > _now_ts:
                 sources_down.append(name)
                 sweep_errors.append(f'{name}:cooldown')
                 continue
             try:
-                all_l.extend(fn(pages=pages))
+                got = fn(pages=pages)
+                all_l.extend(got)
                 _cool.pop(name, None)  # источник ожил — снимаем кулдаун
+                if name == 'imobiliare' and got and curl_sweep.firecrawl.ENABLED and not DRY_RUN:
+                    curl_sweep.firecrawl.mark_sweep()
             except Exception as e:
                 sources_down.append(name)
                 sweep_errors.append(f'{name}:{type(e).__name__}')
@@ -1149,6 +1158,11 @@ def run_process():
             d['cards'] += 1
             if l.get('price') and l.get('area'):
                 d['parsed'] += 1
+        if curl_sweep.firecrawl.ENABLED and 'imobiliare' not in _sw and 'imobiliare' not in sources_down:
+            # обход по расписанию не нужен: канарейка судит по последнему обходу
+            _prev = ((s.get('last_sweep_health') or {}).get('by_source') or {}).get('imobiliare')
+            if _prev:
+                _sw['imobiliare'] = _prev
         s['last_sweep_health'] = {'at': now_iso(), 'by_source': _sw,
                                   'down': list(sources_down)}
 

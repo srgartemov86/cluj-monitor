@@ -25,6 +25,8 @@ UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36')
 RON_PER_EUR = 5.0
 
+import firecrawl
+
 STATE_PATH = os.path.join(os.environ.get('CLUJ_DATA', '/Users/dodo/cluj-location-monitor'), 'state.json')
 _KEY_PREFIXES = ('olx_', 'storia_', 'imobiliare_')
 
@@ -50,6 +52,8 @@ def imo_get(url, timeout=30, attempts=8):
     Возвращает Response со status 200, либо последний Response/None."""
     # С 11.09.2026 на раннере imobiliare ходит через настоящий браузер (Camoufox):
     # сайт за Cloudflare + JS-челленджем DataDome, curl_cffi и прокси получают 403.
+    if firecrawl.ENABLED:
+        return firecrawl.get(url)
     import imo_browser
     if imo_browser.enabled():
         html = imo_browser.get_html(url, detail='/oferta/' in url)
@@ -468,7 +472,7 @@ def sweep_imobiliare(pages=6):
     """imobiliare через браузер (IMO_BROWSER=1): карточки из JSON листинга, без detail.
     Без браузера или если JSON не разобрался на стр.1 — старый регэксп-путь."""
     import imo_browser
-    if not imo_browser.enabled():
+    if not firecrawl.ENABLED and not imo_browser.enabled():
         return _sweep_imobiliare_regex(pages)
     out, seen, last_page = [], set(), None
     for p in range(1, pages + 1):
@@ -476,7 +480,11 @@ def sweep_imobiliare(pages=6):
             break
         url = IMO_LIST_URL + (f'?page={p}' if p > 1 else '')  # ?page=1 -> 404
         t0 = time.time()
-        html = imo_browser.get_html(url)
+        if firecrawl.ENABLED:
+            r = firecrawl.get(url)
+            html = r.text if r is not None and r.status_code == 200 else None
+        else:
+            html = imo_browser.get_html(url)
         if not html:
             if p == 1:
                 raise RuntimeError('imobiliare listing blocked')

@@ -42,7 +42,10 @@ jobs:
         # ронял весь прогон. Без браузера imobiliare помечается недоступным,
         # OLX и Storia работают как обычно.
         continue-on-error: true
+        env:
+          FC: ${{ secrets.FIRECRAWL_API_KEY }}
         run: |
+          [ -n "$FC" ] && { echo 'Firecrawl key set, browser not needed'; exit 0; }
           pip install camoufox
           python -m playwright install-deps firefox
           python -m camoufox fetch
@@ -79,7 +82,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HALO_PROXY: ${{ secrets.HALO_PROXY }}
           PIZZA_QUIET: '1'
-          IMO_BROWSER: '1'
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          # браузер нужен, только когда ключа Firecrawl нет
+          IMO_BROWSER: ${{ secrets.FIRECRAWL_API_KEY == '' && '1' || '' }}
 
       - name: Watchdog belgrade-monitor
         if: always()
